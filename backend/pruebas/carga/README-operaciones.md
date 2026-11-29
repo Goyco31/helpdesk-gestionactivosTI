@@ -51,3 +51,24 @@ Response Time) y el **Log stream** con las líneas `Acta ... generada en N ms`.
    ```
 4. Las actas PDF de prueba quedaron en la carpeta o contenedor de actas con códigos de los
    activos `K6-…`; se pueden borrar desde Kudu o desde el contenedor de Blob Storage.
+
+
+## Version reducida ejecutada el 28/11/2026 (operaciones-reducida.k6.js)
+
+Azure no permitio crear la copia temporal de la base (SkuNotAvailable en los tamanos
+Burstable de Canada Central), por lo que la prueba se ejecuto contra la base de produccion
+con una version reducida del script (~3 min, 260 movimientos). Todos los datos quedaron
+identificados: activos K6-001..K6-010, colaborador "Prueba de carga", tickets "K6 carga"
+y observacion "Prueba de carga k6". Al terminar se cerraron los tickets y se dieron de
+baja los activos K6:
+
+```sql
+UPDATE ticket SET estado = 'Cerrado', fecha_finalizacion = now()
+WHERE asunto LIKE 'K6 carga%' AND estado <> 'Cerrado';
+
+UPDATE activo SET estado_id = (SELECT id FROM estado_activo WHERE nombre ILIKE '%baja%' LIMIT 1)
+WHERE codigo_patrimonial LIKE 'K6-%';
+```
+
+Resultado: P95 de 2,05 s (asignacion) y 2,19 s (devolucion) con 10 tecnicos, 0 % de errores
+y 260 actas generadas (capitulo X del informe).
