@@ -1,0 +1,49 @@
+.ay-wrap { font-family: -apple-system, "Segoe UI", Arial, sans-serif; max-width: 1100px; }
+.ay-wrap h1 { margin: 0 0 6px; font-size: 21px; color: #1a1a18; }
+.ay-subtitle { margin: 0 0 18px; font-size: 13px; color: #6b7280; }
+.ay-error { color: #b91c1c; font-size: 13px; margin: 0 0 12px; }
+
+.ay-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 20px 22px;
+}
+.ay-card h3 { margin: 0 0 6px; font-size: 15px; color: #1a1a18; }
+.ay-card p { margin: 0 0 12px; font-size: 13px; color: #6b7280; line-height: 1.5; }
+
+.ay-manuales { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.ay-manual { display: flex; gap: 16px; align-items: flex-start; }
+.ay-icono {
+  font-size: 26px; width: 52px; height: 52px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: #fef2f2; border-radius: 12px;
+}
+
+.ay-btn {
+  display: inline-block;
+  background: #e3192d; color: white; border: none;
+  padding: 9px 16px; border-radius: 7px;
+  font-size: 12.5px; font-weight: 700; cursor: pointer;
+  text-decoration: none; white-space: nowrap;
+}
+.ay-btn:hover { background: #c21425; }
+.ay-btn:disabled { opacity: 0.55; cursor: default; }
+.ay-btn-azul { background: #1f3a5f; }
+.ay-btn-azul:hover { background: #162a45; }
+
+.ay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+@media (max-width: 900px) { .ay-grid { grid-template-columns: 1fr; } }
+
+.ay-guia { margin: 8px 0 0; padding-left: 20px; }
+.ay-guia li { margin-bottom: 12px; font-size: 13px; color: #374151; }
+.ay-guia strong { display: block; color: #1a1a18; margin-bottom: 2px; }
+.ay-guia span { color: #6b7280; line-height: 1.45; }
+
+.ay-faq details { border-bottom: 1px solid #f1f2f4; padding: 10px 0; }
+.ay-faq details:last-child { border-bottom: none; }
+.ay-faq summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #374151; }
+.ay-faq details p { margin: 8px 0 0; }
+
+.ay-contacto { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.ay-contacto p { margin: 0; }

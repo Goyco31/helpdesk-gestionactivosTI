@@ -26,6 +26,12 @@ const navSections = [
       { to: 'historial-actas', label: 'Historial de actas', icon: '◷' },
     ],
   },
+  {
+    titulo: 'Soporte al usuario',
+    items: [
+      { to: 'ayuda', label: 'Ayuda', icon: '?' },
+    ],
+  },
 ]
 
 function AdministradorLayout() {

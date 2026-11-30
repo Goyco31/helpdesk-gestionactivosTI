@@ -7,6 +7,7 @@ const navItems = [
   { to: 'mis-solicitudes', label: 'Mis solicitudes', icon: '▤' },
   { to: 'mis-activos', label: 'Mis activos', icon: '▣' },
   { to: 'firmar-acta', label: 'Firmar acta', icon: '✓' },
+  { to: 'ayuda', label: 'Ayuda', icon: '?' },
 ]
 
 const breadcrumbPorRuta = {
@@ -15,6 +16,7 @@ const breadcrumbPorRuta = {
   'crear-ticket': 'Crear Ticket',
   'mis-activos': 'Mis Activos',
   'firmar-acta': 'Firmar Acta',
+  'ayuda': 'Ayuda',
 }
 
 function UsuarioLayout() {

@@ -52,6 +52,8 @@ import java.util.List;
  *  PUT  /api/activos/{id}           |   no    |   no    |   si    |  si
  *  GET  /api/reportes/resumen       |   no    |   no    |   no    |  si
  *  GET  /api/reportes/exportar/*    |   no    |   no    |   no    |  si
+ *  GET  /api/ayuda/manual-usuario   |   no    |   si    |   si    |  si
+ *  GET  /api/ayuda/manual-tecnico   |   no    |   no    |   si    |  si
  *  GET  /actuator/health            |   si    |   si    |   si    |  si
  *  /actuator/metrics                |   no    |   no    |   no    |  si
  *
@@ -97,6 +99,9 @@ public class SecurityConfig {
                 .requestMatchers("/api/reportes/**").hasRole("ADMIN")
                 // Actas: todos; el servicio limita a USUARIO a sus propias actas
                 .requestMatchers("/api/actas/**").hasAnyRole("ADMIN", "SOPORTE", "USUARIO")
+                // Ayuda: manual tecnico solo para TI; manual de usuario para todos
+                .requestMatchers("/api/ayuda/manual-tecnico").hasAnyRole("ADMIN", "SOPORTE")
+                .requestMatchers("/api/ayuda/**").hasAnyRole("ADMIN", "SOPORTE", "USUARIO")
                 // Tickets: cualquier usuario autenticado (el servicio filtra lo que ve cada rol)
                 .requestMatchers("/api/tickets/**").hasAnyRole("ADMIN", "SOPORTE", "USUARIO")
                 .anyRequest().authenticated()
