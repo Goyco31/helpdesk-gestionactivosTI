@@ -230,3 +230,37 @@
 .ri-kpi-ok { color: #1e7a46; font-weight: 600; white-space: nowrap; }
 .ri-kpi-no { color: #c0392b; font-weight: 600; white-space: nowrap; }
 .ri-vacio { color: #7a8594; font-size: 14px; padding: 12px 0; }
+
+  .ri-controls .ri-btn-pdf {
+    background: #1f3a5f;
+  }
+
+  .ri-controls .ri-btn-pdf:hover {
+    background: #162a45;
+  }
+
+  .ri-controls button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .ri-error {
+    color: #b91c1c;
+    font-size: 13px;
+    margin: 0 0 12px;
+  }
+
+  .ri-graficos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 20px 0;
+  }
+
+  .ri-graficos h3 {
+    margin: 0 0 2px;
+  }
+
+  @media (max-width: 1100px) {
+    .ri-graficos { grid-template-columns: 1fr; }
+  }
