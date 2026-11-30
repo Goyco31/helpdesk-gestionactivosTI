@@ -22,8 +22,8 @@ jobs:
   backend:
     name: Backend - pruebas
     runs-on: ubuntu-latest
-    # PostgreSQL temporal: permite que contextLoads valide las entidades contra el
-    # esquema real (ddl-auto=validate), creado con la linea base y las migraciones
+    # PostgreSQL temporal: contextLoads aplica las migraciones con Flyway y valida
+    # las entidades contra el esquema resultante (ddl-auto=validate)
     services:
       postgres:
         image: postgres:16
@@ -47,15 +47,12 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Crear el esquema (linea base + migraciones posteriores)
+      - name: Crear el esquema base (hasta V10)
         env:
           PGPASSWORD: ci
-        run: |
-          psql -h localhost -U ci -d helpdesk -v ON_ERROR_STOP=1 -q -f db/esquema_completo.sql
-          for f in $(ls db/V1[1-9]__*.sql db/V[2-9][0-9]__*.sql 2>/dev/null | sort -V); do
-            echo "Aplicando $f"
-            psql -h localhost -U ci -d helpdesk -v ON_ERROR_STOP=1 -q -f "$f"
-          done
+        # Las migraciones posteriores (V11 en adelante) las aplica Flyway al
+        # arrancar contextLoads, igual que en Azure
+        run: psql -h localhost -U ci -d helpdesk -v ON_ERROR_STOP=1 -q -f db/esquema_completo.sql
 
       - name: Compilar y ejecutar las pruebas
         env:

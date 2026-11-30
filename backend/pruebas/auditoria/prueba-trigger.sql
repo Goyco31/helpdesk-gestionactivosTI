@@ -1,5 +1,6 @@
 -- =====================================================================
--- Prueba del trigger de auditoria (V11). Ejecutar en DBeaver (Alt+X).
+-- Prueba del trigger de auditoria (migracion V11, que Flyway aplica al arrancar la API).
+-- Ejecutar en DBeaver (Alt+X).
 -- Todo corre dentro de una transaccion que termina en ROLLBACK:
 -- no deja datos de prueba en la base.
 -- =====================================================================

@@ -18,11 +18,12 @@
 -- sesion genera un codigo 2FA) no deja registro.
 --
 -- La auditoria es inalterable: no se modifica, no se borra, no se vacia.
--- Ejecutar en DBeaver (Alt+X). Corre en una transaccion.
+--
+-- Se aplica sola al arrancar la API (Flyway, dentro de una transaccion).
+-- Es idempotente: si ya se ejecuto a mano, volver a correrla no falla.
 -- =====================================================================
-BEGIN;
 
-CREATE TABLE auditoria (
+CREATE TABLE IF NOT EXISTS auditoria (
     id                 bigserial    PRIMARY KEY,
     fecha              timestamptz  NOT NULL DEFAULT now(),
     tabla              varchar(50)  NOT NULL,
@@ -37,9 +38,9 @@ CREATE TABLE auditoria (
 
     CONSTRAINT ck_auditoria_operacion CHECK (operacion IN ('INSERT', 'UPDATE', 'DELETE'))
 );
-CREATE INDEX idx_auditoria_fecha    ON auditoria(fecha DESC);
-CREATE INDEX idx_auditoria_tabla    ON auditoria(tabla, registro_id);
-CREATE INDEX idx_auditoria_usuario  ON auditoria(usuario_app);
+CREATE INDEX IF NOT EXISTS idx_auditoria_fecha    ON auditoria(fecha DESC);
+CREATE INDEX IF NOT EXISTS idx_auditoria_tabla    ON auditoria(tabla, registro_id);
+CREATE INDEX IF NOT EXISTS idx_auditoria_usuario  ON auditoria(usuario_app);
 
 COMMENT ON TABLE auditoria IS 'Registro inalterable de los cambios en las tablas del sistema (trigger fn_auditoria)';
 
@@ -95,9 +96,11 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_auditoria_inalterable ON auditoria;
 CREATE TRIGGER trg_auditoria_inalterable
     BEFORE UPDATE OR DELETE ON auditoria
     FOR EACH ROW EXECUTE FUNCTION fn_auditoria_inalterable();
+DROP TRIGGER IF EXISTS trg_auditoria_sin_truncate ON auditoria;
 CREATE TRIGGER trg_auditoria_sin_truncate
     BEFORE TRUNCATE ON auditoria
     FOR EACH STATEMENT EXECUTE FUNCTION fn_auditoria_inalterable();
@@ -114,6 +117,7 @@ BEGIN
                              'activo', 'ticket', 'ticket_activo', 'ticket_comentario',
                              'movimiento', 'acta', 'acta_detalle']
     LOOP
+        EXECUTE format('DROP TRIGGER IF EXISTS trg_auditoria_%1$s ON %1$I', t);
         EXECUTE format('CREATE TRIGGER trg_auditoria_%1$s
                             AFTER INSERT OR UPDATE OR DELETE ON %1$I
                             FOR EACH ROW EXECUTE FUNCTION fn_auditoria()', t);
@@ -121,4 +125,3 @@ BEGIN
 END;
 $$;
 
-COMMIT;
