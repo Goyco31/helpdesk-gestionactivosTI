@@ -23,6 +23,21 @@
 -- Es idempotente: si ya se ejecuto a mano, volver a correrla no falla.
 -- =====================================================================
 
+-- Si existe una tabla auditoria que no fue creada por este script (por ejemplo,
+-- generada por Hibernate sin secuencia ni valores por defecto), se reemplaza:
+-- sin trigger nunca pudo recibir registros, y con ella el trigger fallaria.
+DO $$
+BEGIN
+    IF to_regclass('public.auditoria') IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+         WHERE table_schema = 'public' AND table_name = 'auditoria'
+           AND column_name = 'id' AND column_default LIKE 'nextval(%')
+    THEN
+        DROP TABLE auditoria;
+    END IF;
+END;
+$$;
+
 CREATE TABLE IF NOT EXISTS auditoria (
     id                 bigserial    PRIMARY KEY,
     fecha              timestamptz  NOT NULL DEFAULT now(),
