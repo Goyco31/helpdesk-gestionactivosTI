@@ -13,6 +13,7 @@ const navItems = [
   { to: 'editar-activo', label: 'Editar / dar de baja', icon: '✎' },
   { to: 'consultar-inventario', label: 'Consultar inventario', icon: '▤' },
   { to: 'historial-actas', label: 'Historial de actas', icon: '◷' },
+  { to: 'ayuda', label: 'Ayuda', icon: '?' },
 ]
 
 function SoporteLayout() {

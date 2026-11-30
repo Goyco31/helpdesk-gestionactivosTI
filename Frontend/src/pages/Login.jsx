@@ -4,6 +4,16 @@ import axios from 'axios'
 import { inicioPorRol } from '../api/cliente'
 import './Login.css'
 
+// Distingue "la API no responde" de "datos incorrectos": antes todo error decía
+// "Credenciales incorrectas", aunque el servidor estuviera caído o reiniciándose.
+function mensajeLogin(error, porDefecto) {
+  const status = error.response?.status
+  if (!error.response || status >= 500) {
+    return 'No se pudo conectar con el servidor. Espera unos minutos e inténtalo de nuevo.'
+  }
+  return error.response.data?.mensaje || porDefecto
+}
+
 function Login() {
   const [usuario, setUsuario] = useState('')
   const [password, setPassword] = useState('')
@@ -29,26 +39,22 @@ function Login() {
       setMostrarModal2FA(true)
       
     } catch (error) {
-      console.error("Error al iniciar sesión:", error)
-      alert("Credenciales incorrectas. Verifica tu usuario y contraseña.")
+      alert(mensajeLogin(error, 'Credenciales incorrectas. Verifica tu usuario y contraseña.'))
     }
   }
 
   // Segundo paso: Validar código 2FA, recibir el token y redirigir según el rol
   async function handleVerify2FA(e) {
     e.preventDefault()
-    console.log("1. Enviando código 2FA al backend...");
     
     try {
       const url = `${import.meta.env.VITE_API_URL}/api/auth/verify-2fa`
-      console.log("URL llamada:", url);
 
       const response = await axios.post(url, {
         correo: usuario,
         codigo: codigo2FA 
       })
 
-      console.log("2. ¡Respuesta recibida del backend!", response.data);
 
       // La BD devuelve admin / soporte / usuario; se traduce al nombre que usa el menú
       const nombresDeRol = { admin: 'Administrador', soporte: 'Soporte TI', usuario: 'Usuario Final' }
@@ -56,8 +62,6 @@ function Login() {
       const nombreUsuario = response.data.username || usuario
       const tokenJWT = response.data.token
 
-      console.log("Rol detectado:", rolDelUsuario);
-      console.log("Usuario detectado:", nombreUsuario);
 
       localStorage.setItem('token', tokenJWT)
       localStorage.setItem('rol', rolDelUsuario)
@@ -67,8 +71,7 @@ function Login() {
       navigate(inicioPorRol(rolDelUsuario), { state: { usuario: nombreUsuario, rol: rolDelUsuario } })
 
     } catch (error) {
-      console.error("❌ Error atrapado en el catch del 2FA:", error)
-      alert("El código ingresado es incorrecto o ha expirado.")
+      alert(mensajeLogin(error, 'El código ingresado es incorrecto o ha expirado.'))
       }
     } 
   return (

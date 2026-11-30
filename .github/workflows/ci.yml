@@ -26,7 +26,7 @@ jobs:
     # las entidades contra el esquema resultante (ddl-auto=validate)
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_USER: ci
           POSTGRES_PASSWORD: ci

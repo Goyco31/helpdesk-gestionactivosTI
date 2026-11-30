@@ -23,6 +23,7 @@ import HistorialActas from './pages/HistorialActas'
 import MisActivos from './pages/MisActivos'
 import ReasignarActivo from './pages/ReasignarActivo'
 import Auditoria from './pages/Auditoria'
+import Ayuda from './pages/Ayuda'
 import RutaProtegida from './components/RutaProtegida'
 import { inicioPorRol, sesion } from './api/cliente'
 
@@ -49,6 +50,7 @@ function App() {
         <Route path="crear-ticket" element={<CrearTicket />} />
         <Route path="mis-activos" element={<MisActivos />} />
         <Route path="firmar-acta" element={<FirmarActa />} />
+        <Route path="ayuda" element={<Ayuda />} />
       </Route>
 
       {/* Administrador: mismo esquema de Layout con menú lateral */}
@@ -68,6 +70,7 @@ function App() {
         <Route path="consultar-inventario" element={<ConsultarInventario />} />
         <Route path="historial-actas" element={<HistorialActas />} />
         <Route path="auditoria" element={<Auditoria />} />
+        <Route path="ayuda" element={<Ayuda />} />
       </Route>
 
       {/* Soporte TI: mismo esquema de layout, reutilizando sus pantallas */}
@@ -83,6 +86,7 @@ function App() {
         <Route path="editar-activo" element={<EditarActivo />} />
         <Route path="consultar-inventario" element={<ConsultarInventario />} />
         <Route path="historial-actas" element={<HistorialActas />} />
+        <Route path="ayuda" element={<Ayuda />} />
       </Route>
 
       {/* Cualquier ruta que no exista, vuelve al login */}
