@@ -22,10 +22,13 @@ public class TicketController {
 
     private final TicketService ticketService;
 
-    // USUARIO ve solo sus tickets; SOPORTE y ADMIN ven todos
+    // USUARIO ve solo sus tickets; SOPORTE y ADMIN ven todos.
+    // Busqueda: ?q=impresora (n.° de ticket, asunto, descripcion, categoria o solicitante) &prioridad=Alta
     @GetMapping
-    public ResponseEntity<List<Ticket>> listar(Authentication auth) {
-        return ResponseEntity.ok(ticketService.listarSegunRol(auth));
+    public ResponseEntity<List<Ticket>> listar(Authentication auth,
+                                               @RequestParam(required = false) String q,
+                                               @RequestParam(required = false) String prioridad) {
+        return ResponseEntity.ok(ticketService.listarSegunRol(auth, q, prioridad));
     }
 
     @GetMapping("/{id}")

@@ -21,10 +21,14 @@ public class ActivoController {
     private final ActivoService activoService;
     private final MovimientoService movimientoService;
 
-    // Inventario (ADMIN/SOPORTE). Oculta los "de baja" salvo ?incluirBaja=true
+    // Inventario (ADMIN/SOPORTE). Oculta los "de baja" salvo ?incluirBaja=true.
+    // Busqueda: ?q=lenovo (codigo, marca, modelo, serie o colaborador) &categoria=Laptop &sede=San Isidro
     @GetMapping
-    public ResponseEntity<List<ActivoResponse>> listar(@RequestParam(defaultValue = "false") boolean incluirBaja) {
-        return ResponseEntity.ok(activoService.listar(incluirBaja));
+    public ResponseEntity<List<ActivoResponse>> listar(@RequestParam(defaultValue = "false") boolean incluirBaja,
+                                                       @RequestParam(required = false) String q,
+                                                       @RequestParam(required = false) String categoria,
+                                                       @RequestParam(required = false) String sede) {
+        return ResponseEntity.ok(activoService.listar(incluirBaja, q, categoria, sede));
     }
 
     // RF03: cualquier usuario autenticado ve SUS activos asignados (solo lectura)

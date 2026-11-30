@@ -17,6 +17,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Predicate;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -71,10 +78,40 @@ public class TicketService {
      */
     @Transactional(readOnly = true)
     public List<Ticket> listarSegunRol(Authentication auth) {
-        if (esPersonalTI(auth)) {
-            return ticketRepository.findAll();
-        }
-        return ticketRepository.findByUsuarioId(usuarioAutenticado(auth).getId());
+        return listarSegunRol(auth, null, null);
+    }
+
+    /**
+     * Tickets visibles para el rol, con busqueda: texto libre (n.° de ticket, asunto,
+     * descripcion, categoria, codigo de solicitud o solicitante) y prioridad.
+     * USUARIO solo encuentra sus propios tickets. Lo mas reciente primero.
+     */
+    @Transactional(readOnly = true)
+    public List<Ticket> listarSegunRol(Authentication auth, String texto, String prioridad) {
+        Integer soloDelUsuario = esPersonalTI(auth) ? null : usuarioAutenticado(auth).getId();
+        return ticketRepository.findAll(especificacion(soloDelUsuario, texto, prioridad),
+                Sort.by(Sort.Direction.DESC, "id"));
+    }
+
+    static Specification<Ticket> especificacion(Integer usuarioId, String texto, String prioridad) {
+        return (root, query, cb) -> {
+            List<Predicate> condiciones = new ArrayList<>();
+            if (usuarioId != null) {
+                condiciones.add(cb.equal(root.get("usuario").get("id"), usuarioId));
+            }
+            if (Busqueda.tieneTexto(prioridad)) {
+                condiciones.add(cb.equal(root.get("prioridad"), prioridad.trim()));
+            }
+            if (Busqueda.tieneTexto(texto)) {
+                Join<Ticket, Usuario> solicitante = root.join("usuario", JoinType.LEFT);
+                Predicate porTexto = Busqueda.algunCampoContiene(cb, Busqueda.patron(texto),
+                        root.get("asunto"), root.get("descripcion"), root.get("categoria"), root.get("codigoSolicitud"),
+                        solicitante.get("nombres"), solicitante.get("apellidos"), solicitante.get("correo"));
+                Integer id = Busqueda.comoId(texto);
+                condiciones.add(id == null ? porTexto : cb.or(porTexto, cb.equal(root.get("id"), id)));
+            }
+            return cb.and(condiciones.toArray(Predicate[]::new));
+        };
     }
 
     @Transactional(readOnly = true)

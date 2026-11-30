@@ -16,6 +16,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Predicate;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -33,10 +40,40 @@ public class ActivoService {
     /** Inventario. Por defecto oculta los activos "de baja", como en el Excel actual. */
     @Transactional(readOnly = true)
     public List<ActivoResponse> listar(boolean incluirBaja) {
-        List<Activo> activos = incluirBaja
-                ? activoRepository.findAllByOrderByIdDesc()
-                : activoRepository.findByEstadoNombreNotOrderByIdDesc(EstadoActivo.DE_BAJA);
-        return activos.stream().map(ActivoResponse::de).toList();
+        return listar(incluirBaja, null, null, null);
+    }
+
+    /**
+     * Consulta del inventario con busqueda: texto libre (codigo patrimonial, marca, modelo,
+     * numero de serie o colaborador asignado), categoria y sede. Lo mas reciente primero.
+     */
+    @Transactional(readOnly = true)
+    public List<ActivoResponse> listar(boolean incluirBaja, String texto, String categoria, String sede) {
+        return activoRepository.findAll(especificacion(incluirBaja, texto, categoria, sede),
+                        Sort.by(Sort.Direction.DESC, "id"))
+                .stream().map(ActivoResponse::de).toList();
+    }
+
+    static Specification<Activo> especificacion(boolean incluirBaja, String texto, String categoria, String sede) {
+        return (root, query, cb) -> {
+            List<Predicate> condiciones = new ArrayList<>();
+            if (!incluirBaja) {
+                condiciones.add(cb.notEqual(root.join("estado").get("nombre"), EstadoActivo.DE_BAJA));
+            }
+            if (Busqueda.tieneTexto(categoria)) {
+                condiciones.add(cb.equal(root.join("categoria").get("nombre"), categoria.trim()));
+            }
+            if (Busqueda.tieneTexto(sede)) {
+                condiciones.add(cb.equal(root.join("sede", JoinType.LEFT).get("nombre"), sede.trim()));
+            }
+            if (Busqueda.tieneTexto(texto)) {
+                Join<Activo, Usuario> colaborador = root.join("usuarioActual", JoinType.LEFT);
+                condiciones.add(Busqueda.algunCampoContiene(cb, Busqueda.patron(texto),
+                        root.get("codigoPatrimonial"), root.get("marca"), root.get("modelo"), root.get("numeroSerie"),
+                        colaborador.get("nombres"), colaborador.get("apellidos"), colaborador.get("correo")));
+            }
+            return cb.and(condiciones.toArray(Predicate[]::new));
+        };
     }
 
     @Transactional(readOnly = true)

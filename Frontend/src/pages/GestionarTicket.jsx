@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import api, { mensajeError } from '../api/cliente'
 import FechaHora from '../components/FechaHora'
+import Buscador from '../components/Buscador'
 import { claseCategoria, extraerDetalle, iniciales } from './ticketUtils'
 import './GestionarTicket.css'
 
@@ -30,13 +31,22 @@ function GestionarTicket() {
   const [evidencia, setEvidencia] = useState('')
   const [aprobando, setAprobando] = useState(false)
 
+  const [q, setQ] = useState('')
+  const [prioridad, setPrioridad] = useState('')
+
   useEffect(() => {
-    // RF10: Soporte TI y Administrador ven todos los tickets
-    api.get('/api/tickets')
-      .then((res) => setTickets([...res.data].sort((a, b) => b.id - a.id)))
-      .catch((err) => setError(mensajeError(err, 'No se pudieron cargar los tickets.')))
-      .finally(() => setCargando(false))
-  }, [])
+    // RF10: Soporte TI y Administrador ven todos los tickets.
+    // Búsqueda en el backend: n.° de ticket, asunto, descripción, categoría o solicitante.
+    const params = {}
+    if (q) params.q = q
+    if (prioridad) params.prioridad = prioridad
+    let vigente = true
+    api.get('/api/tickets', { params })
+      .then((res) => { if (vigente) { setTickets([...res.data].sort((a, b) => b.id - a.id)); setError(null) } })
+      .catch((err) => { if (vigente) setError(mensajeError(err, 'No se pudieron cargar los tickets.')) })
+      .finally(() => { if (vigente) setCargando(false) })
+    return () => { vigente = false }
+  }, [q, prioridad])
 
   useEffect(() => {
     if (!detalleId) return
@@ -122,6 +132,21 @@ function GestionarTicket() {
         </div>
       </div>
 
+      <div className="bs-barra">
+        <Buscador
+          placeholder="Buscar por n.° de ticket, asunto, categoría o solicitante"
+          buscando={cargando}
+          onBuscar={(texto) => { setCargando(true); setQ(texto) }}
+        />
+        <select value={prioridad} onChange={(e) => { setCargando(true); setPrioridad(e.target.value) }} aria-label="Prioridad">
+          <option value="">Todas las prioridades</option>
+          <option value="Alta">Alta</option>
+          <option value="Media">Media</option>
+          <option value="Baja">Baja</option>
+        </select>
+        <span className="bs-resultados">{ticketsFiltrados.length} resultado{ticketsFiltrados.length === 1 ? '' : 's'}</span>
+      </div>
+
       <div className="gt-filtros">
         {filtros.map((f) => (
           <button key={f} className={`gt-filtro${filtro === f ? ' active' : ''}`} onClick={() => setFiltro(f)}>
@@ -168,9 +193,9 @@ function GestionarTicket() {
               </tr>
             ))}
             {!cargando && !error && ticketsFiltrados.length === 0 && (
-              <tr className="gt-fila-vacia"><td colSpan={8} className="gt-vacio">No hay tickets en este estado.</td></tr>
+              <tr className="gt-fila-vacia"><td colSpan={8} className="gt-vacio">{q || prioridad ? 'No se encontraron tickets con esos criterios.' : 'No hay tickets en este estado.'}</td></tr>
             )}
-            {cargando && <tr className="gt-fila-vacia"><td colSpan={8} className="gt-vacio">Cargando...</td></tr>}
+            {cargando && tickets.length === 0 && <tr className="gt-fila-vacia"><td colSpan={8} className="gt-vacio">Cargando...</td></tr>}
             {error && <tr className="gt-fila-vacia"><td colSpan={8} className="gt-vacio">{error}</td></tr>}
           </tbody>
         </table>
