@@ -22,6 +22,18 @@ jobs:
   backend:
     name: Backend - pruebas
     runs-on: ubuntu-latest
+    # PostgreSQL temporal: permite que contextLoads valide las entidades contra el
+    # esquema real (ddl-auto=validate), creado con la linea base y las migraciones
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: helpdesk
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s --health-timeout 5s --health-retries 10
     defaults:
       run:
         working-directory: backend
@@ -35,7 +47,25 @@ jobs:
           java-version: '17'
           cache: maven
 
+      - name: Crear el esquema (linea base + migraciones posteriores)
+        env:
+          PGPASSWORD: ci
+        run: |
+          psql -h localhost -U ci -d helpdesk -v ON_ERROR_STOP=1 -q -f db/esquema_completo.sql
+          for f in $(ls db/V1[1-9]__*.sql db/V[2-9][0-9]__*.sql 2>/dev/null | sort -V); do
+            echo "Aplicando $f"
+            psql -h localhost -U ci -d helpdesk -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+
       - name: Compilar y ejecutar las pruebas
+        env:
+          # Valores solo para el PostgreSQL temporal del CI (no son credenciales reales)
+          DB_URL: jdbc:postgresql://localhost:5432/helpdesk
+          DB_USERNAME: ci
+          DB_PASSWORD: ci
+          JWT_SECRET: Y2ktc29sby1wYXJhLXBydWViYXMtbm8tZXMtdW4tc2VjcmV0by1yZWFs
+          MAIL_USERNAME: ci@example.com
+          MAIL_PASSWORD: ci
         run: mvn -B verify
 
       - name: Resumen de pruebas
