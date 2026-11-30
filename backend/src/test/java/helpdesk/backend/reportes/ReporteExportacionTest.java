@@ -10,6 +10,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -21,6 +23,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ReporteExportacionTest {
 
     private static final LocalDateTime AHORA = LocalDateTime.of(2026, 11, 30, 10, 0);
+
+    /** Guarda una muestra junto a los resultados de las pruebas (el CI la publica como artefacto). */
+    private static void guardarMuestra(String nombre, byte[] contenido) throws Exception {
+        Path carpeta = Path.of("target", "surefire-reports", "muestras");
+        Files.createDirectories(carpeta);
+        Files.write(carpeta.resolve(nombre), contenido);
+    }
 
     private static Exportacion datos(boolean vacio) {
         Map<String, Long> inv = new LinkedHashMap<>();
@@ -60,6 +69,7 @@ class ReporteExportacionTest {
     @DisplayName("Excel: hojas Resumen, Activos, Movimientos y Tickets, con 2 graficos nativos y autofiltro")
     void excel() throws Exception {
         byte[] xlsx = new ReporteExcelGenerator().generar(datos(false));
+        guardarMuestra("reporte-inventario-muestra.xlsx", xlsx);
 
         try (XSSFWorkbook libro = new XSSFWorkbook(new ByteArrayInputStream(xlsx))) {
             assertThat(libro.getNumberOfSheets()).isEqualTo(4);
@@ -93,6 +103,7 @@ class ReporteExportacionTest {
     @DisplayName("PDF: indicadores y graficos en la primera pagina, listado de activos en la siguiente")
     void pdf() throws Exception {
         byte[] pdf = new ReportePdfGenerator().generar(datos(false));
+        guardarMuestra("reporte-inventario-muestra.pdf", pdf);
 
         assertThat(new String(pdf, 0, 5)).isEqualTo("%PDF-");
         PdfReader lector = new PdfReader(pdf);
