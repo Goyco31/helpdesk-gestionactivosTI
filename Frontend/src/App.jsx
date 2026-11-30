@@ -22,6 +22,7 @@ import ConsultarInventario from './pages/ConsultarInventario'
 import HistorialActas from './pages/HistorialActas'
 import MisActivos from './pages/MisActivos'
 import ReasignarActivo from './pages/ReasignarActivo'
+import Auditoria from './pages/Auditoria'
 import RutaProtegida from './components/RutaProtegida'
 import { inicioPorRol, sesion } from './api/cliente'
 
@@ -66,6 +67,7 @@ function App() {
         <Route path="editar-activo" element={<EditarActivo />} />
         <Route path="consultar-inventario" element={<ConsultarInventario />} />
         <Route path="historial-actas" element={<HistorialActas />} />
+        <Route path="auditoria" element={<Auditoria />} />
       </Route>
 
       {/* Soporte TI: mismo esquema de layout, reutilizando sus pantallas */}
