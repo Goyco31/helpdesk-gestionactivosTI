@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import api, { mensajeError } from '../api/cliente'
+import Buscador from '../components/Buscador'
 import FechaHora from '../components/FechaHora'
 import { claseCategoria, extraerDetalle, iniciales } from './ticketUtils'
 import './MisTickets.css'
@@ -27,13 +28,17 @@ function MisTickets() {
   const [nuevoComentario, setNuevoComentario] = useState('')
   const [enviando, setEnviando] = useState(false)
 
+  const [q, setQ] = useState('')
+
   useEffect(() => {
-    // RF02: el backend devuelve solo los tickets del usuario autenticado
-    api.get('/api/tickets')
-      .then((res) => setTickets([...res.data].sort((a, b) => b.id - a.id)))
-      .catch((err) => setError(mensajeError(err, 'No se pudieron cargar tus tickets.')))
-      .finally(() => setCargando(false))
-  }, [])
+    // RF02: el backend devuelve solo los tickets del usuario autenticado (también al buscar)
+    let vigente = true
+    api.get('/api/tickets', { params: q ? { q } : {} })
+      .then((res) => { if (vigente) { setTickets([...res.data].sort((a, b) => b.id - a.id)); setError(null) } })
+      .catch((err) => { if (vigente) setError(mensajeError(err, 'No se pudieron cargar tus tickets.')) })
+      .finally(() => { if (vigente) setCargando(false) })
+    return () => { vigente = false }
+  }, [q])
 
   useEffect(() => {
     if (!detalleId) return
@@ -90,6 +95,14 @@ function MisTickets() {
         </button>
       </div>
 
+      <div className="bs-barra">
+        <Buscador
+          placeholder="Buscar en mis tickets por n.°, asunto o categoría"
+          buscando={cargando}
+          onBuscar={(texto) => { setCargando(true); setQ(texto) }}
+        />
+      </div>
+
       <div className="mt-filtros">
         {filtros.map((f) => (
           <button
@@ -132,7 +145,7 @@ function MisTickets() {
             {!cargando && !error && ticketsFiltrados.length === 0 && (
               <tr className="mt-fila-vacia"><td colSpan={6} className="mt-vacio">No tienes tickets en este estado.</td></tr>
             )}
-            {cargando && <tr className="mt-fila-vacia"><td colSpan={6} className="mt-vacio">Cargando...</td></tr>}
+            {cargando && tickets.length === 0 && <tr className="mt-fila-vacia"><td colSpan={6} className="mt-vacio">Cargando...</td></tr>}
             {error && <tr className="mt-fila-vacia"><td colSpan={6} className="mt-vacio">{error}</td></tr>}
           </tbody>
         </table>
