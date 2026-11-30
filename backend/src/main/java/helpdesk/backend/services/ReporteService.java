@@ -70,8 +70,52 @@ public class ReporteService {
             List<MovimientoResponse> actividad
     ) {}
 
+    /** Fila del listado de activos para la exportacion a Excel y PDF. */
+    public record FilaActivo(String codigo, String categoria, String marca, String modelo, String serie,
+                             String estado, String sede, String sociedad, String colaborador,
+                             LocalDateTime fechaRegistro) {}
+
+    /** Fila del listado de tickets del periodo para la exportacion. */
+    public record FilaTicket(Integer id, LocalDateTime fechaCreacion, String asunto, String categoria,
+                             String prioridad, String estado, String solicitante, String tecnico,
+                             LocalDateTime fechaFinalizacion) {}
+
+    /** Todo lo que se exporta: el resumen de la pantalla mas el detalle de activos, movimientos y tickets. */
+    public record Exportacion(Resumen resumen, List<FilaActivo> activos, List<MovimientoResponse> movimientos,
+                              List<FilaTicket> tickets, LocalDateTime generado) {}
+
+    private record Calculo(Resumen resumen, List<Activo> activos, List<Movimiento> movimientos, List<Ticket> tickets) {}
+
     @Transactional(readOnly = true)
     public Resumen resumen(String sede, int dias) {
+        return calcular(sede, dias).resumen();
+    }
+
+    @Transactional(readOnly = true)
+    public Exportacion exportacion(String sede, int dias) {
+        Calculo c = calcular(sede, dias);
+        List<FilaActivo> activos = c.activos().stream()
+                .sorted((x, y) -> x.getCodigoPatrimonial().compareToIgnoreCase(y.getCodigoPatrimonial()))
+                .map(a -> new FilaActivo(a.getCodigoPatrimonial(), a.getCategoria().getNombre(), a.getMarca(),
+                        a.getModelo(), a.getNumeroSerie(), a.getEstado().getNombre(),
+                        a.getSede() == null ? null : a.getSede().getNombre(),
+                        a.getSociedad() == null ? null : a.getSociedad().getNombre(),
+                        a.getUsuarioActual() == null ? null : a.getUsuarioActual().getNombreCompleto(),
+                        a.getFechaRegistro()))
+                .toList();
+        List<FilaTicket> tickets = c.tickets().stream()
+                .sorted((x, y) -> y.getFechaCreacion().compareTo(x.getFechaCreacion()))
+                .map(t -> new FilaTicket(t.getId(), t.getFechaCreacion(), t.getAsunto(), t.getCategoria(),
+                        t.getPrioridad(), t.getEstado(),
+                        t.getUsuario() == null ? null : t.getUsuario().getNombreCompleto(),
+                        t.getTecnico() == null ? null : t.getTecnico().getNombreCompleto(),
+                        t.getFechaFinalizacion()))
+                .toList();
+        return new Exportacion(c.resumen(), activos,
+                c.movimientos().stream().map(MovimientoResponse::de).toList(), tickets, LocalDateTime.now());
+    }
+
+    private Calculo calcular(String sede, int dias) {
         int periodo = dias <= 0 ? 30 : Math.min(dias, 3650);
         LocalDateTime desde = LocalDateTime.now().minusDays(periodo);
         String filtroSede = (sede == null || sede.isBlank() || sede.equalsIgnoreCase("todas")) ? null : sede.trim();
@@ -124,8 +168,9 @@ public class ReporteService {
 
         List<MovimientoResponse> actividad = movimientos.stream().limit(10).map(MovimientoResponse::de).toList();
 
-        return new Resumen(filtroSede == null ? "Todas" : filtroSede, periodo, desde, inventario,
+        Resumen resumen = new Resumen(filtroSede == null ? "Todas" : filtroSede, periodo, desde, inventario,
                 porCategoria, porEstado, porSede, ticketsPorEstado, kpis, actividad);
+        return new Calculo(resumen, activos, movimientos, tickets);
     }
 
     // ------------------------------------------------------------------

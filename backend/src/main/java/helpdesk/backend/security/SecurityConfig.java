@@ -51,6 +51,7 @@ import java.util.List;
  *  /api/tickets/{id}/comentarios    |   no    | en sus tickets | todos | todos
  *  PUT  /api/activos/{id}           |   no    |   no    |   si    |  si
  *  GET  /api/reportes/resumen       |   no    |   no    |   no    |  si
+ *  GET  /api/reportes/exportar/*    |   no    |   no    |   no    |  si
  *  GET  /actuator/health            |   si    |   si    |   si    |  si
  *  /actuator/metrics                |   no    |   no    |   no    |  si
  *

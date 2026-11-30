@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react'
+import {
+  Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
+} from 'recharts'
 import api, { formatoFecha, mensajeError } from '../api/cliente'
 import { useCatalogo } from '../api/catalogos'
 import './ReportesInventario.css'
@@ -27,28 +30,17 @@ function textoActividad(m) {
   return `${partes[m.tipo] || m.codigoPatrimonial} · Ticket #${m.ticketId}${actas ? ` · ${actas}` : ''}`
 }
 
-function exportarCsv(r) {
-  const filas = [
-    ['Reporte de inventario y KPI', `Sede: ${r.sede}`, `Periodo: últimos ${r.dias} días`],
-    [],
-    ['Inventario', 'Cantidad'],
-    ...Object.entries(r.inventario),
-    [],
-    ['Categoría', 'Cantidad'],
-    ...r.porCategoria.map((c) => [c.nombre, c.cantidad]),
-    [],
-    ['Estado', 'Cantidad'],
-    ...r.porEstado.map((c) => [c.nombre, c.cantidad]),
-    [],
-    ['Indicador', 'Valor', 'Meta', 'Cumple', 'Cálculo'],
-    ...r.kpis.map((k) => [k.nombre, k.valor, k.meta, k.cumple ? 'Sí' : 'No', k.calculo]),
-  ]
-  const csv = filas.map((f) => f.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n')
-  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
+// Colores de los graficos (rojo Terpel, azul, verde, ambar, violeta, gris)
+const COLORES = ['#e3192d', '#2f6fb0', '#1f9d8b', '#f59e0b', '#7c3aed', '#64748b', '#db2777', '#0e7490']
+
+/** Descarga el reporte generado por la API (Excel o PDF) con los filtros de la pantalla. */
+async function descargar(formato, sede, dias) {
+  const res = await api.get(`/api/reportes/exportar/${formato}`, { params: { sede, dias }, responseType: 'blob' })
+  const extension = formato === 'excel' ? 'xlsx' : 'pdf'
+  const url = URL.createObjectURL(res.data)
   const a = document.createElement('a')
   a.href = url
-  a.download = `reporte-inventario-${new Date().toISOString().slice(0, 10)}.csv`
+  a.download = `reporte-inventario-${new Date().toISOString().slice(0, 10)}.${extension}`
   a.click()
   URL.revokeObjectURL(url)
 }
@@ -59,6 +51,20 @@ function ReportesInventario() {
   const [dias, setDias] = useState(30)
   const [reporte, setReporte] = useState(null)
   const [error, setError] = useState(null)
+  const [exportando, setExportando] = useState(null)
+  const [errorExportar, setErrorExportar] = useState(null)
+
+  async function exportar(formato) {
+    setExportando(formato)
+    setErrorExportar(null)
+    try {
+      await descargar(formato, sede, dias)
+    } catch {
+      setErrorExportar(`No se pudo generar el ${formato === 'excel' ? 'Excel' : 'PDF'}. Intenta de nuevo.`)
+    } finally {
+      setExportando(null)
+    }
+  }
 
   useEffect(() => {
     // Indicadores calculados desde los registros del sistema (observacion 4)
@@ -95,10 +101,16 @@ function ReportesInventario() {
           <select value={dias} onChange={(e) => setDias(Number(e.target.value))}>
             {periodos.map((p) => <option key={p.valor} value={p.valor}>{p.texto}</option>)}
           </select>
-          <button onClick={() => reporte && exportarCsv(reporte)} disabled={!reporte}>Exportar reporte</button>
+          <button onClick={() => exportar('excel')} disabled={!reporte || exportando !== null}>
+            {exportando === 'excel' ? 'Generando…' : 'Exportar Excel'}
+          </button>
+          <button className="ri-btn-pdf" onClick={() => exportar('pdf')} disabled={!reporte || exportando !== null}>
+            {exportando === 'pdf' ? 'Generando…' : 'Exportar PDF'}
+          </button>
         </div>
       </div>
 
+      {errorExportar && <p className="ri-error">{errorExportar}</p>}
       {error && <p className="ri-vacio">{error}</p>}
       {!reporte && !error && <p className="ri-vacio">Cargando...</p>}
 
@@ -154,6 +166,57 @@ function ReportesInventario() {
                   </div>
                 ))}
               </div>
+            </div>
+          </div>
+
+          <div className="ri-graficos">
+            <div className="ri-card">
+              <h3>Activos por estado</h3>
+              <span className="ri-sub-gris">Incluye los dados de baja</span>
+              {reporte.porEstado.length === 0 ? <div className="ri-vacio">Sin datos.</div> : (
+                <ResponsiveContainer width="100%" height={240}>
+                  <PieChart>
+                    <Pie data={reporte.porEstado} dataKey="cantidad" nameKey="nombre" innerRadius={52} outerRadius={84} paddingAngle={2}>
+                      {reporte.porEstado.map((e, i) => <Cell key={e.nombre} fill={COLORES[i % COLORES.length]} />)}
+                    </Pie>
+                    <Tooltip formatter={(v) => [`${v} activos`, 'Cantidad']} />
+                    <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              )}
+            </div>
+
+            <div className="ri-card">
+              <h3>Activos por sede</h3>
+              <span className="ri-sub-gris">Inventario vigente</span>
+              {reporte.porSede.length === 0 ? <div className="ri-vacio">Sin datos.</div> : (
+                <ResponsiveContainer width="100%" height={240}>
+                  <BarChart data={reporte.porSede} margin={{ top: 16, right: 8, left: -18, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef0f3" />
+                    <XAxis dataKey="nombre" tick={{ fontSize: 11 }} interval={0} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                    <Tooltip formatter={(v) => [`${v} activos`, 'Cantidad']} />
+                    <Bar dataKey="cantidad" fill="#2f6fb0" radius={[5, 5, 0, 0]} label={{ position: 'top', fontSize: 11 }} />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </div>
+
+            <div className="ri-card">
+              <h3>Tickets por estado</h3>
+              <span className="ri-sub-gris">{periodoTexto}</span>
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={Object.entries(reporte.tickets).map(([nombre, cantidad]) => ({ nombre, cantidad }))}
+                          margin={{ top: 16, right: 8, left: -18, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef0f3" />
+                  <XAxis dataKey="nombre" tick={{ fontSize: 11 }} interval={0} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                  <Tooltip formatter={(v) => [`${v} tickets`, 'Cantidad']} />
+                  <Bar dataKey="cantidad" radius={[5, 5, 0, 0]} label={{ position: 'top', fontSize: 11 }}>
+                    {Object.keys(reporte.tickets).map((e, i) => <Cell key={e} fill={COLORES[(i + 2) % COLORES.length]} />)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           </div>
 
