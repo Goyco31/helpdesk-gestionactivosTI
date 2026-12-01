@@ -13,4 +13,10 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
     boolean existsByDni(String dni);
 
     long countByRolNombreIgnoreCase(String rol);
+    // Administradores con la cuenta activa (siempre debe quedar al menos uno)
+    long countByRolNombreIgnoreCaseAndActivoTrue(String rol);
+    boolean existsByDniAndIdNot(String dni, Integer id);
+    long countByAreaId(Integer areaId);
+    long countBySedeId(Integer sedeId);
+    long countBySociedadId(Integer sociedadId);
 }

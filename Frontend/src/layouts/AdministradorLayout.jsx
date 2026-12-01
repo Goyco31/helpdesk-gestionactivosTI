@@ -7,7 +7,8 @@ const navSections = [
     titulo: 'Administración',
     items: [
       { to: 'registrar-usuario', label: 'Registrar usuario', icon: '+' },
-      { to: 'gestionar-roles', label: 'Gestionar roles y permisos', icon: '⚙' },
+      { to: 'gestionar-roles', label: 'Usuarios, roles y permisos', icon: '⚙' },
+      { to: 'catalogos', label: 'Mantenimiento de catálogos', icon: '☰' },
       { to: 'reportes-inventario', label: 'Consultar reportes', icon: '▣' },
       { to: 'auditoria', label: 'Auditoría', icon: '◉' },
     ],

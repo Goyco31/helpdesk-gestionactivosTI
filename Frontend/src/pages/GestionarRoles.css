@@ -175,3 +175,44 @@
       grid-template-columns: 1fr;
     }
   }
+  .gr-layout { grid-template-columns: 1.6fr 1fr; }
+  .gr-item { flex-wrap: wrap; }
+  .gr-item-inactivo { opacity: 0.65; }
+  .gr-item-acciones { display: flex; align-items: center; gap: 6px; }
+  .gr-badge-inactivo {
+    margin-left: 8px; font-size: 10.5px; font-weight: 700; padding: 2px 8px;
+    border-radius: 999px; background: #f3f4f6; color: #6b7280; vertical-align: middle;
+  }
+  .gr-btn {
+    background: white; border: 1px solid #e5e7eb; color: #374151; font-family: inherit;
+    font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+  }
+  .gr-btn:disabled { opacity: 0.5; cursor: default; }
+  .gr-btn-primario { background: #e3192d; border-color: #e3192d; color: white; }
+  .gr-btn-peligro { color: #b91c1c; border-color: #fecaca; }
+  .gr-btn-ok { color: #15803d; border-color: #bbf7d0; }
+
+  .gr-overlay {
+    position: fixed; inset: 0; background: rgba(17, 24, 39, 0.45);
+    display: flex; align-items: center; justify-content: center; z-index: 50; padding: 20px;
+  }
+  .gr-modal {
+    background: white; border-radius: 12px; padding: 22px 24px; width: 100%; max-width: 560px;
+    max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  }
+  .gr-modal-head { display: flex; justify-content: space-between; align-items: center; }
+  .gr-modal-head h3 { margin: 0; font-size: 16px; }
+  .gr-cerrar { border: none; background: none; font-size: 22px; color: #9ca3af; cursor: pointer; }
+  .gr-modal-correo { margin: 4px 0 16px; font-size: 12.5px; color: #2f6fb0; }
+  .gr-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .gr-form label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; font-weight: 600; color: #6b7280; }
+  .gr-form-ancho { grid-column: 1 / -1; }
+  .gr-form input, .gr-form select {
+    font-family: inherit; font-size: 13px; padding: 8px 10px; border: 1px solid #d1d5db;
+    border-radius: 7px; outline: none; color: #374151; background: white;
+  }
+  .gr-form input:focus, .gr-form select:focus { border-color: #e3192d; }
+  .gr-nota { font-size: 11.5px; color: #9ca3af; margin: 14px 0 0; }
+  .gr-error { color: #b91c1c; font-size: 13px; }
+  .gr-modal-acciones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  @media (max-width: 1100px) { .gr-layout { grid-template-columns: 1fr; } }

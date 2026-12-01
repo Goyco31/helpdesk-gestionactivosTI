@@ -8,7 +8,6 @@ import helpdesk.backend.entities.EstadoActivo;
 import helpdesk.backend.entities.Usuario;
 import helpdesk.backend.exceptions.ApiException;
 import helpdesk.backend.repositories.ActivoRepository;
-import helpdesk.backend.repositories.CategoriaActivoRepository;
 import helpdesk.backend.repositories.EstadoActivoRepository;
 import helpdesk.backend.repositories.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +31,6 @@ public class ActivoService {
     private static final String FORMATO_CODIGO = "^TERPEL \\d{1,8}$";
 
     private final ActivoRepository activoRepository;
-    private final CategoriaActivoRepository categoriaRepository;
     private final EstadoActivoRepository estadoRepository;
     private final UsuarioRepository usuarioRepository;
     private final CatalogoService catalogos;
@@ -103,9 +101,7 @@ public class ActivoService {
         if (request.categoria() == null || request.categoria().isBlank()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "La categoría es obligatoria");
         }
-        CategoriaActivo categoria = categoriaRepository.findByNombreIgnoreCase(request.categoria().trim())
-                .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST,
-                        "Categoría no válida: " + request.categoria()));
+        CategoriaActivo categoria = catalogos.categoria(request.categoria());
 
         Activo activo = new Activo();
         activo.setCodigoPatrimonial(codigo);
@@ -134,16 +130,20 @@ public class ActivoService {
             throw new ApiException(HttpStatus.CONFLICT, "El activo " + activo.getCodigoPatrimonial()
                     + " está de baja y ya no se puede editar");
         }
-        if (request.categoria() != null && !request.categoria().isBlank()) {
-            activo.setCategoria(categoriaRepository.findByNombreIgnoreCase(request.categoria().trim())
-                    .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST,
-                            "Categoría no válida: " + request.categoria())));
+        // Un valor de catalogo desactivado se conserva si no se cambia; uno nuevo debe estar activo
+        if (request.categoria() != null && !request.categoria().isBlank()
+                && !CatalogoService.esElMismo(activo.getCategoria(), request.categoria())) {
+            activo.setCategoria(catalogos.categoria(request.categoria()));
         }
         if (request.marca() != null) activo.setMarca(vacioANull(request.marca()));
         if (request.modelo() != null) activo.setModelo(vacioANull(request.modelo()));
         if (request.numeroSerie() != null) activo.setNumeroSerie(vacioANull(request.numeroSerie()));
-        if (request.sede() != null && !request.sede().isBlank()) activo.setSede(catalogos.sede(request.sede()));
-        if (request.sociedad() != null && !request.sociedad().isBlank()) {
+        if (request.sede() != null && !request.sede().isBlank()
+                && !CatalogoService.esElMismo(activo.getSede(), request.sede())) {
+            activo.setSede(catalogos.sede(request.sede()));
+        }
+        if (request.sociedad() != null && !request.sociedad().isBlank()
+                && !CatalogoService.esElMismo(activo.getSociedad(), request.sociedad())) {
             activo.setSociedad(catalogos.sociedad(request.sociedad()));
         }
         return ActivoResponse.de(activoRepository.save(activo));

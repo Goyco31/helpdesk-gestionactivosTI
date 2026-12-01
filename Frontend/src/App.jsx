@@ -24,6 +24,7 @@ import MisActivos from './pages/MisActivos'
 import ReasignarActivo from './pages/ReasignarActivo'
 import Auditoria from './pages/Auditoria'
 import Ayuda from './pages/Ayuda'
+import MantenimientoCatalogos from './pages/MantenimientoCatalogos'
 import RutaProtegida from './components/RutaProtegida'
 import { inicioPorRol, sesion } from './api/cliente'
 
@@ -70,6 +71,7 @@ function App() {
         <Route path="consultar-inventario" element={<ConsultarInventario />} />
         <Route path="historial-actas" element={<HistorialActas />} />
         <Route path="auditoria" element={<Auditoria />} />
+        <Route path="catalogos" element={<MantenimientoCatalogos />} />
         <Route path="ayuda" element={<Ayuda />} />
       </Route>
 

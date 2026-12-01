@@ -251,8 +251,13 @@ public class MovimientoService {
         if (id == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Falta " + descripcion + " (usuarioDestinoId)");
         }
-        return usuarioRepository.findById(id)
+        Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "No existe el usuario " + id));
+        if (!usuario.isActivo()) {
+            throw new ApiException(HttpStatus.CONFLICT,
+                    "La cuenta de " + usuario.getNombreCompleto() + " está desactivada: no puede recibir activos");
+        }
+        return usuario;
     }
 
     // R6: aplica el cambio al activo y deja constancia en el historial

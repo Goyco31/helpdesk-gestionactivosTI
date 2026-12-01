@@ -14,6 +14,8 @@ import helpdesk.backend.security.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -105,9 +107,22 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest request) {
         // 1. Valida credenciales. Si son incorrectas lanza BadCredentialsException -> 401
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getCorreo(), request.getPassword())
-        );
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(request.getCorreo(), request.getPassword())
+            );
+        } catch (DisabledException e) {
+            // Spring revisa "cuenta desactivada" antes que la contraseña: solo se informa
+            // que la cuenta esta desactivada si la contraseña es correcta (no revela cuentas)
+            boolean claveCorrecta = usuarioRepository.findByCorreo(request.getCorreo())
+                    .map(u -> passwordEncoder.matches(request.getPassword(), u.getPasswordHash()))
+                    .orElse(false);
+            if (!claveCorrecta) {
+                throw new BadCredentialsException("Correo o contraseña incorrectos");
+            }
+            throw new ApiException(HttpStatus.FORBIDDEN,
+                    "Tu cuenta está desactivada. Comunícate con el Administrador del sistema.");
+        }
 
         Usuario usuario = usuarioRepository.findByCorreo(request.getCorreo())
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Correo o contraseña incorrectos"));
@@ -153,6 +168,10 @@ public class AuthService {
 
         // El codigo es de un solo uso
         limpiarCodigo2fa(usuario);
+        if (!usuario.isActivo()) {
+            throw new ApiException(HttpStatus.FORBIDDEN,
+                    "Tu cuenta está desactivada. Comunícate con el Administrador del sistema.");
+        }
 
         var userDetails = userDetailsService.loadUserByUsername(usuario.getCorreo());
         String jwtToken = jwtService.generateToken(userDetails);

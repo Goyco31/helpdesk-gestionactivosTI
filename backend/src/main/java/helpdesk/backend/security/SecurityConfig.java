@@ -42,6 +42,9 @@ import java.util.List;
  *  /api/movimientos/**              |   no    |   no    |   si    |  si
  *  GET  /api/usuarios               |   no    |   no    |   si    |  si
  *  PATCH /api/usuarios/{id}/rol     |   no    |   no    |   no    |  si
+ *  GET/PUT /api/usuarios/{id}       |   no    |   no    |   no    |  si
+ *  PATCH /api/usuarios/{id}/estado  |   no    |   no    |   no    |  si
+ *  /api/admin/catalogos/**          |   no    |   no    |   no    |  si
  *  GET  /api/catalogos/**           |   no    |   si    |   si    |  si
  *  POST /api/tickets                |   no    |   si    |   si    |  si
  *  GET  /api/tickets, /{id}         |   no    | solo los suyos | todos | todos

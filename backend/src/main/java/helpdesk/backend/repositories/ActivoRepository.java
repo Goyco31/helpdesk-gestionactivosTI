@@ -25,6 +25,12 @@ public interface ActivoRepository extends JpaRepository<Activo, Integer>, JpaSpe
     // Activos que tiene un colaborador (RF03)
     List<Activo> findByUsuarioActualIdOrderByIdDesc(Integer usuarioId);
 
+    // Uso de los catalogos y de los colaboradores (mantenimiento)
+    long countByCategoriaId(Integer categoriaId);
+    long countBySedeId(Integer sedeId);
+    long countBySociedadId(Integer sociedadId);
+    long countByUsuarioActualId(Integer usuarioId);
+
     /**
      * Bloquea la fila del activo hasta que termine la transaccion
      * (SELECT ... FOR UPDATE). Si dos tecnicos intentan asignar el mismo

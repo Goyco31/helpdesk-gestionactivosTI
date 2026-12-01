@@ -68,6 +68,10 @@ public class Usuario {
     @Column(name = "codigo_2fa_intentos", nullable = false)
     private Short codigo2faIntentos = 0;
 
+    // false = cuenta desactivada: no inicia sesion ni recibe activos (V12)
+    @Column(nullable = false)
+    private boolean activo = true;
+
     /** "Nombres Apellidos", para mostrar en pantallas y respuestas. */
     @Transient
     public String getNombreCompleto() {
