@@ -48,8 +48,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
 
-                // Verificamos si el token es válido
-                if (jwtService.isTokenValid(jwt, userDetails)) {
+                // Verificamos si el token es válido y la cuenta sigue activa
+                // (una cuenta desactivada pierde el acceso aunque su token no haya vencido)
+                if (userDetails.isEnabled() && jwtService.isTokenValid(jwt, userDetails)) {
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                             userDetails,
                             null,

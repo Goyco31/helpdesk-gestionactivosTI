@@ -27,10 +27,13 @@ public class CustomUserDetailsService implements UserDetailsService {
         // 2. Extraemos su rol y le agregamos el prefijo "ROLE_" (Regla estricta de Spring Security)
         SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + usuario.getRol().getNombre().toUpperCase());
 
-        // 3. Retornamos el usuario en el formato oficial de Spring Security
+        // 3. Retornamos el usuario en el formato oficial de Spring Security.
+        //    enabled = false si el administrador desactivo la cuenta (V12): no puede iniciar sesion
+        //    y sus tokens dejan de aceptarse (JwtAuthenticationFilter).
         return new User(
                 usuario.getCorreo(),
                 usuario.getPasswordHash(),
+                usuario.isActivo(), true, true, true,
                 Collections.singletonList(authority)
         );
     }

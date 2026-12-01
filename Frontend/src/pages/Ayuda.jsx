@@ -19,7 +19,8 @@ const GUIAS = {
   ],
 }
 GUIAS.Administrador = [
-  { titulo: 'Crear cuentas y roles', texto: 'Registrar usuario para crear cuentas; Gestionar roles y permisos para cambiar el rol de una persona.' },
+  { titulo: 'Crear y mantener cuentas', texto: 'Registrar usuario para crear cuentas; Usuarios, roles y permisos para editar datos, cambiar el rol o desactivar una cuenta.' },
+  { titulo: 'Catálogos', texto: 'Mantenimiento de catálogos para agregar, renombrar o desactivar áreas, sedes, sociedades y categorías.' },
   { titulo: 'Reportes', texto: 'Consultar reportes muestra el inventario, los KPI y gráficos; expórtalos a Excel o PDF.' },
   { titulo: 'Auditoría', texto: 'Auditoría muestra quién creó, modificó o eliminó cada registro, con los valores anteriores y nuevos.' },
   ...GUIAS['Soporte TI'].slice(0, 2),

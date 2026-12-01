@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/** Catalogos para llenar listas desplegables en el Front. */
+/** Catalogos para llenar listas desplegables en el Front (solo los valores activos). */
 @RestController
 @RequestMapping("/api/catalogos")
 @RequiredArgsConstructor
@@ -36,21 +36,21 @@ public class CatalogoController {
 
     @GetMapping("/categorias")
     public ResponseEntity<List<CategoriaActivo>> categorias() {
-        return ResponseEntity.ok(categoriaRepository.findAll(Sort.by("nombre")));
+        return ResponseEntity.ok(categoriaRepository.findByActivoTrue(Sort.by("nombre")));
     }
 
     @GetMapping("/areas")
     public ResponseEntity<List<Area>> areas() {
-        return ResponseEntity.ok(areaRepository.findAll(Sort.by("nombre")));
+        return ResponseEntity.ok(areaRepository.findByActivoTrue(Sort.by("nombre")));
     }
 
     @GetMapping("/sedes")
     public ResponseEntity<List<Sede>> sedes() {
-        return ResponseEntity.ok(sedeRepository.findAll(Sort.by("id")));
+        return ResponseEntity.ok(sedeRepository.findByActivoTrue(Sort.by("id")));
     }
 
     @GetMapping("/sociedades")
     public ResponseEntity<List<Sociedad>> sociedades() {
-        return ResponseEntity.ok(sociedadRepository.findAll(Sort.by("id")));
+        return ResponseEntity.ok(sociedadRepository.findByActivoTrue(Sort.by("id")));
     }
 }
